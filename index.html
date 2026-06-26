@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rohan Law — Dragons Pricing Tool</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --red:#8B1A1A;--red-light:#A52020;--red-dark:#6B1212;
+  --gold:#C9A84C;--gold-light:#E0BE6A;--gold-dark:#A8882A;
+  --bg:#F7F5F2;--surface:#FFF;--surface2:#F0EDE8;
+  --text:#1A1A1A;--text2:#555;--text3:#888;
+  --border:#DDD;--border2:#CCC;
+  --green:#1A6B3A;--green-bg:#EAF5EE;
+  --warn:#7A4800;--warn-bg:#FEF3E2;
+  --danger:#8B1A1A;--danger-bg:#FEF0F0;
+  --radius:8px;--radius-lg:12px;
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:15px;min-height:100vh}
+.header{background:var(--red);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:60px;border-bottom:3px solid var(--gold);position:sticky;top:0;z-index:100}
+.header-brand{display:flex;align-items:center;gap:12px}
+.header-logo{width:36px;height:36px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:var(--red-dark)}
+.header-title{color:#FFF;font-size:17px;font-weight:600}
+.header-sub{color:rgba(255,255,255,0.65);font-size:12px;margin-top:1px}
+.header-right{display:flex;align-items:center;gap:10px}
+.admin-toggle{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.25);color:#FFF;padding:6px 14px;border-radius:20px;font-size:13px;cursor:pointer}
+.admin-toggle:hover{background:rgba(255,255,255,0.22)}
+.admin-toggle.active{background:var(--gold);color:var(--red-dark);border-color:var(--gold);font-weight:600}
+.cart-badge{background:var(--gold);color:var(--red-dark);border-radius:20px;padding:6px 14px;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px}
+.cart-count{background:var(--red);color:#FFF;border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.main{max-width:960px;margin:0 auto;padding:2rem 1.5rem;display:flex;flex-direction:column;gap:1.5rem}
+.layout{display:grid;grid-template-columns:1fr 360px;gap:1.5rem;align-items:start}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+.card-header{background:var(--red);padding:12px 18px;display:flex;align-items:center;gap:10px}
+.card-header h2{color:#FFF;font-size:13px;font-weight:600;letter-spacing:0.5px;text-transform:uppercase}
+.step{background:var(--gold);color:var(--red-dark);width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.card-body{padding:18px}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:flex;flex-direction:column;gap:5px;position:relative}
+label{font-size:12px;font-weight:600;color:var(--text2);letter-spacing:0.3px;text-transform:uppercase}
+select,input[type=number],input[type=text]{width:100%;padding:9px 11px;border:1.5px solid var(--border2);border-radius:var(--radius);font-size:14px;background:var(--surface);color:var(--text);transition:border 0.2s}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px;appearance:none;-webkit-appearance:none}
+select:focus,input:focus{outline:none;border-color:var(--red)}
+input.input-error{border-color:var(--danger)!important;background:#FEF8F8}
+.field-hint{font-size:11px;color:var(--text3);margin-top:1px}
+.field-error{font-size:11px;color:var(--danger);margin-top:2px;display:none}
+.field-error.show{display:block}
+.autocomplete-wrap{position:relative}
+.autocomplete-input{width:100%;padding:9px 11px;border:1.5px solid var(--border2);border-radius:var(--radius);font-size:14px;background:var(--surface);color:var(--text);transition:border 0.2s}
+.autocomplete-input:focus{outline:none;border-color:var(--red)}
+.autocomplete-input.matched{border-color:var(--green);background:#F6FBF8}
+.autocomplete-input.nomatch{border-color:var(--red)}
+.autocomplete-dropdown{position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--surface);border:1.5px solid var(--border2);border-radius:var(--radius);box-shadow:0 4px 16px rgba(0,0,0,0.12);z-index:200;max-height:220px;overflow-y:auto;display:none}
+.autocomplete-dropdown.open{display:block}
+.ac-item{padding:9px 12px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:13px;border-bottom:1px solid var(--border)}
+.ac-item:last-child{border-bottom:none}
+.ac-item:hover,.ac-item.active{background:var(--surface2)}
+.ac-item-name{color:var(--text);font-weight:500}
+.ac-item-group{font-size:11px;color:var(--text3);background:var(--surface2);padding:2px 7px;border-radius:4px}
+.ac-item-group.dnh{background:#FEF0F0;color:var(--danger)}
+.ac-item-group.warn{background:var(--warn-bg);color:var(--warn)}
+.ac-no-results{padding:10px 12px;font-size:13px;color:var(--text3);font-style:italic}
+.location-badge{display:inline-flex;align-items:center;gap:5px;margin-top:5px;padding:3px 9px;border-radius:4px;font-size:11px;font-weight:600}
+.location-badge.g1{background:#EAF3DD;color:#2A5A0A;border:1px solid #A8D470}
+.location-badge.g2{background:#E8F0FE;color:#1A3A8A;border:1px solid #90B4F0}
+.location-badge.g3{background:#FEF5E2;color:#7A5000;border:1px solid #E0C060}
+.location-badge.g4{background:#F5EAFE;color:#5A1A8A;border:1px solid #C090E0}
+.location-badge.g5{background:var(--warn-bg);color:var(--warn);border:1px solid #F0C060}
+.location-badge.special{background:#FEF0F0;color:var(--danger);border:1px solid #E8A0A0}
+.check-item{display:flex;align-items:flex-start;gap:9px;padding:9px 11px;border:1.5px solid var(--border);border-radius:var(--radius);cursor:pointer;transition:border 0.15s,background 0.15s;background:var(--surface)}
+.check-item:hover{border-color:var(--gold);background:#FEFBF4}
+.check-item.checked{border-color:var(--gold);background:#FEFBF4}
+.check-item input[type=checkbox]{width:15px;height:15px;accent-color:var(--red);cursor:pointer;flex-shrink:0;margin-top:2px}
+.check-label{font-size:13px;color:var(--text);line-height:1.4}
+.check-label span{display:block;font-size:11px;color:var(--text3);margin-top:1px}
+.check-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.alert{padding:10px 14px;border-radius:var(--radius);font-size:13px;display:flex;align-items:flex-start;gap:9px;line-height:1.5}
+.alert-icon{font-size:16px;flex-shrink:0;margin-top:1px}
+.alert-warn{background:var(--warn-bg);border:1px solid #F0C060;color:var(--warn)}
+.alert-danger{background:var(--danger-bg);border:1px solid #E8A0A0;color:var(--danger)}
+.alert-info{background:#EBF4FE;border:1px solid #90C4F0;color:#1A4A7A}
+.alert-success{background:var(--green-bg);border:1px solid #90D0A8;color:var(--green)}
+.atl-modal{background:var(--warn-bg);border:2px solid #E8B840;border-radius:var(--radius-lg);padding:16px 18px;margin-top:8px}
+.atl-modal h4{color:var(--warn);font-size:13px;font-weight:700;margin-bottom:10px}
+.atl-result{margin-top:10px;padding:9px 13px;border-radius:var(--radius);font-size:13px;font-weight:500}
+.atl-ok{background:var(--green-bg);color:var(--green);border:1px solid #90D0A8}
+.atl-no{background:var(--danger-bg);color:var(--danger);border:1px solid #E8A0A0}
+.section-divider{display:flex;align-items:center;gap:10px;color:var(--text3);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin:14px 0 10px}
+.section-divider::before,.section-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.price-preview{background:var(--red);border-radius:var(--radius-lg);padding:16px 18px;color:#FFF;margin-top:14px}
+.price-preview-label{font-size:11px;font-weight:600;letter-spacing:0.8px;text-transform:uppercase;color:rgba(255,255,255,0.6);margin-bottom:4px}
+.price-preview-amount{font-size:32px;font-weight:700;letter-spacing:-0.5px}
+.price-preview-breakdown{margin-top:10px;border-top:1px solid rgba(255,255,255,0.15);padding-top:10px;display:flex;flex-direction:column;gap:4px}
+.pb-row{display:flex;justify-content:space-between;font-size:12px}
+.pb-row-label{color:rgba(255,255,255,0.65)}
+.pb-row-value{color:var(--gold-light);font-weight:500}
+.pb-row-value.discount{color:#90D0A8}
+.add-btn{width:100%;background:var(--gold);color:var(--red-dark);border:none;padding:11px;border-radius:var(--radius);font-size:14px;font-weight:700;cursor:pointer;margin-top:10px;transition:background 0.2s}
+.add-btn:hover{background:var(--gold-light)}
+/* Custom price override */
+.custom-price-box{background:#F0F4FF;border:1.5px solid #90B4F0;border-radius:var(--radius);padding:12px 14px;margin-top:10px}
+.custom-price-box-title{font-size:12px;font-weight:700;color:#1A3A8A;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:8px}
+.custom-price-row{display:flex;align-items:center;gap:10px}
+.custom-price-row input{flex:1;padding:8px 11px;border:1.5px solid #90B4F0;border-radius:var(--radius);font-size:15px;font-weight:600;color:#1A1A1A;background:#FFF}
+.custom-price-row input:focus{outline:none;border-color:var(--red)}
+.custom-price-row input.price-error{border-color:var(--danger);background:#FEF8F8}
+.min-price-note{font-size:11px;color:#555;margin-top:4px}
+.min-price-note.error{color:var(--danger);font-weight:600}
+
+/* Discount section */
+.discount-box{background:#F8F4FF;border:1.5px solid #C8A8F0;border-radius:var(--radius);padding:14px;margin-top:12px}
+.discount-box-title{font-size:12px;font-weight:700;color:#5A1A8A;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.discount-inputs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* Cart */
+.cart-panel{position:sticky;top:76px}
+.cart-header-bar{background:var(--red);padding:12px 18px;display:flex;align-items:center;justify-content:space-between}
+.cart-header-bar h2{color:#FFF;font-size:13px;font-weight:600;letter-spacing:0.5px;text-transform:uppercase}
+.cart-count-pill{background:var(--gold);color:var(--red-dark);border-radius:10px;padding:2px 8px;font-size:12px;font-weight:700}
+.cart-empty{padding:24px 18px;text-align:center;color:var(--text3);font-size:13px}
+.cart-empty-icon{font-size:28px;margin-bottom:8px}
+.cart-item{padding:12px 16px;border-bottom:1px solid var(--border)}
+.cart-item:last-child{border-bottom:none}
+.cart-item-header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.cart-item-title{font-size:13px;font-weight:600;color:var(--text);line-height:1.3}
+.cart-item-sub{font-size:12px;color:var(--text3);margin-top:2px}
+.cart-item-price{font-size:15px;font-weight:700;color:var(--red);white-space:nowrap}
+.cart-item-remove{background:none;border:none;color:var(--text3);cursor:pointer;font-size:16px;padding:0 0 0 6px;line-height:1;flex-shrink:0}
+.cart-item-remove:hover{color:var(--danger)}
+.cart-item-addons{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px}
+.addon-tag{background:var(--surface2);color:var(--text2);padding:2px 7px;border-radius:4px;font-size:11px}
+.addon-tag.discount{background:#F0E8FF;color:#5A1A8A}
+.merge-alert{margin:0 12px 10px;background:var(--warn-bg);border:1px solid #E8C060;border-radius:var(--radius);padding:10px 12px;font-size:12px;color:var(--warn)}
+.merge-btn{margin-top:6px;background:var(--gold);color:var(--red-dark);border:none;padding:5px 12px;border-radius:5px;font-size:12px;font-weight:600;cursor:pointer}
+.merge-applied{margin:0 12px 10px;background:var(--green-bg);border:1px solid #90D0A8;border-radius:var(--radius);padding:10px 12px;font-size:12px;color:var(--green);display:flex;align-items:center;justify-content:space-between}
+.merge-remove-btn{background:none;border:none;color:var(--green);cursor:pointer;font-size:16px;font-weight:700}
+.cart-totals{background:var(--surface2);padding:14px 16px;border-top:2px solid var(--border)}
+.cart-total-row{display:flex;justify-content:space-between;font-size:13px;padding:3px 0}
+.cart-total-row-label{color:var(--text2)}
+.cart-total-row-value{font-weight:600;color:var(--text)}
+.cart-total-row.grand{font-size:16px;padding-top:8px;margin-top:6px;border-top:1px solid var(--border2)}
+.cart-total-row.grand .cart-total-row-label{color:var(--text);font-weight:600}
+.cart-total-row.grand .cart-total-row-value{color:var(--red);font-size:18px}
+.cart-total-row.deduction .cart-total-row-value{color:var(--green)}
+.cart-payment{padding:14px 16px;border-top:1px solid var(--border)}
+.cart-payment h3{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px}
+.payment-inputs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.payment-result{background:var(--red);border-radius:var(--radius);padding:12px;color:#FFF}
+.payment-result-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pr-box{text-align:center}
+.pr-label{font-size:10px;text-transform:uppercase;letter-spacing:0.5px;color:rgba(255,255,255,0.6);margin-bottom:3px}
+.pr-value{font-size:16px;font-weight:700;color:var(--gold-light)}
+.pr-value.sm{font-size:13px;color:#FFF}
+.cart-interest{padding:10px 16px 14px;border-top:1px solid var(--border);font-size:12px;color:var(--text3)}
+.cart-interest strong{color:var(--text2)}
+
+/* Dragon name + PDF button */
+.cart-footer{padding:14px 16px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:10px}
+.cart-footer-label{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:4px}
+.pdf-btn{width:100%;background:var(--red);color:#FFF;border:none;padding:11px;border-radius:var(--radius);font-size:14px;font-weight:700;cursor:pointer;transition:background 0.2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.pdf-btn:hover{background:var(--red-light)}
+.pdf-btn:disabled{background:var(--border2);color:var(--text3);cursor:not-allowed}
+.cart-clear{width:100%;background:transparent;border:1px solid var(--border2);color:var(--text3);padding:7px;border-radius:var(--radius);font-size:12px;cursor:pointer}
+.cart-clear:hover{border-color:var(--danger);color:var(--danger)}
+/* Payment Scheduler */
+.scheduler-section{padding:14px 16px;border-top:2px solid var(--gold);background:#FEFBF4}
+.scheduler-title{font-size:12px;font-weight:700;color:var(--gold-dark);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.scheduler-inputs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.scheduler-inputs-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+.schedule-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+.schedule-table th{background:var(--red);color:#FFF;padding:6px 8px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:0.3px}
+.schedule-table td{padding:6px 8px;border-bottom:1px solid var(--border);color:var(--text)}
+.schedule-table tr:last-child td{border-bottom:none;font-weight:700;background:var(--surface2)}
+.schedule-table tr:nth-child(even) td{background:#FEFAF5}
+.schedule-table tr:last-child td{background:#FEF5E2}
+
+/* Ref panel */
+.ref-toggle{display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:12px 18px;border-bottom:1px solid var(--border)}
+.ref-toggle h3{font-size:13px;font-weight:600;color:var(--text);text-transform:uppercase;letter-spacing:0.3px}
+.ref-toggle-icon{color:var(--text3);font-size:16px;transition:transform 0.2s}
+.ref-content{padding:14px 18px;display:none;grid-template-columns:1fr 1fr;gap:14px;background:var(--surface2)}
+.ref-content.open{display:grid}
+.ref-type{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px}
+.ref-type h4{font-size:12px;font-weight:700;color:var(--red);margin-bottom:7px;text-transform:uppercase;letter-spacing:0.3px}
+.ref-type ul{list-style:none;display:flex;flex-direction:column;gap:3px}
+.ref-type li{font-size:12px;color:var(--text2);padding-left:11px;position:relative;line-height:1.4}
+.ref-type li::before{content:'·';position:absolute;left:0;color:var(--gold);font-weight:700}
+.ref-note{font-size:11px;color:var(--text3);font-style:italic;margin-top:7px;padding-top:7px;border-top:1px solid var(--border)}
+
+/* Admin */
+.admin-panel{background:#FFF8F0;border:2px solid var(--gold);border-radius:var(--radius-lg);overflow:hidden}
+.admin-header{background:var(--gold);padding:11px 18px;display:flex;align-items:center;gap:8px}
+.admin-header h2{font-size:13px;font-weight:700;color:var(--red-dark);text-transform:uppercase;letter-spacing:0.5px}
+.admin-body{padding:18px;overflow-x:auto}
+.admin-table{width:100%;border-collapse:collapse;font-size:12px;min-width:500px}
+.admin-table th{background:var(--red);color:#FFF;padding:7px 10px;text-align:left;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:0.3px}
+.admin-table td{padding:7px 10px;border-bottom:1px solid var(--border);vertical-align:middle}
+.admin-table tr:last-child td{border-bottom:none}
+.admin-table tr:hover td{background:var(--surface2)}
+.admin-table input{width:100%;padding:4px 7px;border:1px solid var(--border2);border-radius:4px;font-size:12px;background:#FFF}
+.admin-table input:focus{outline:none;border-color:var(--gold)}
+.price-input{width:100px!important}
+.admin-save-btn{background:var(--red);color:#FFF;border:none;padding:9px 22px;border-radius:var(--radius);font-size:13px;font-weight:600;cursor:pointer;margin-top:14px}
+.admin-save-btn:hover{background:var(--red-light)}
+.admin-section-title{font-size:12px;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:0.5px;margin:18px 0 8px;padding-bottom:5px;border-bottom:2px solid var(--gold)}
+
+.hidden{display:none!important}
+.mt-8{margin-top:8px}.mt-10{margin-top:10px}.mt-14{margin-top:14px}
+
+@media(max-width:720px){
+  .layout{grid-template-columns:1fr}
+  .cart-panel{position:static}
+  .field-grid,.check-grid,.payment-inputs,.payment-result-grid,.ref-content.open,.discount-inputs{grid-template-columns:1fr}
+  .header-sub{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-brand">
+    <div class="header-logo">RL</div>
+    <div>
+      <div class="header-title">Dragons Pricing Tool</div>
+      <div class="header-sub">Rohan Law — Case Pricing Matrix</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="cart-badge" onclick="scrollToCart()">🧾 Client Total <span class="cart-count" id="headerCartCount">0</span></div>
+    <button class="admin-toggle" id="adminToggle" onclick="toggleAdmin()">⚙ Admin</button>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- ADMIN -->
+  <div class="admin-panel hidden" id="adminPanel">
+    <div class="admin-header"><span>🔒</span><h2>Admin Mode — Edit Pricing Matrix</h2></div>
+    <div class="admin-body">
+      <div class="admin-section-title">Case Prices by Group</div>
+      <table class="admin-table"><thead><tr><th>Case Type</th><th>Group 1</th><th>Group 2</th><th>Group 3</th><th>Group 4</th><th>Group 5</th></tr></thead><tbody id="priceTableBody"></tbody></table>
+      <div class="admin-section-title">Surcharges &amp; Add-ons</div>
+      <table class="admin-table"><thead><tr><th>Item</th><th>Amount</th></tr></thead><tbody id="surchargeBody"></tbody></table>
+      <button class="admin-save-btn" onclick="saveAdminChanges()">✓ Save Changes</button>
+      <div id="adminSaveMsg" style="margin-top:8px;font-size:12px;color:var(--green);display:none">✓ Saved successfully.</div>
+    </div>
+  </div>
+
+  <div class="layout">
+    <!-- LEFT -->
+    <div style="display:flex;flex-direction:column;gap:1.25rem">
+
+      <!-- STEP 1 -->
+      <div class="card">
+        <div class="card-header"><div class="step">1</div><h2>Case Information</h2></div>
+        <div class="card-body">
+          <div class="field-grid">
+            <div class="field">
+              <label>Case Type</label>
+              <select id="caseType" onchange="onCaseTypeChange()">
+                <option value="">— Select case type —</option>
+                <option value="probation">Probation</option>
+                <option value="traffic">Traffic (Non DUI)</option>
+                <option value="simple_misd">Simple Misdemeanor</option>
+                <option value="traffic_cdl">Traffic with CDL</option>
+                <option value="complex_misd">Complex Misdemeanor</option>
+                <option value="dui">DUI</option>
+                <option value="simple_felony">Simple Felony</option>
+                <option value="complex_felony">Complex Felony</option>
+                <option value="federal">Federal</option>
+                <option value="murder">Murder</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Location / Court</label>
+              <div class="autocomplete-wrap">
+                <input type="text" class="autocomplete-input" id="locationInput" placeholder="Type county or court..." oninput="onLocationInput()" onkeydown="onLocationKey(event)" autocomplete="off">
+                <div class="autocomplete-dropdown" id="acDropdown"></div>
+              </div>
+              <div id="locationBadge"></div>
+            </div>
+          </div>
+          <div id="locationAlerts" class="mt-8"></div>
+          <div class="atl-modal hidden mt-8" id="atlModal">
+            <h4>⚠ Atlanta Municipal Court — Eligibility Check</h4>
+            <div style="display:flex;flex-direction:column;gap:7px">
+              <div class="check-item" id="atlGabCI" onclick="toggleCheck('atlGab',this);checkAtlanta()"><input type="checkbox" id="atlGab"><div class="check-label">Gabriella is available</div></div>
+              <div class="check-item" id="atlDavCI" onclick="toggleCheck('atlDav',this);checkAtlanta()"><input type="checkbox" id="atlDav"><div class="check-label">David is available</div></div>
+              <div class="check-item" id="atlTenCI" onclick="toggleCheck('atlTen',this);checkAtlanta()"><input type="checkbox" id="atlTen"><div class="check-label">Client will be signed &amp; paid prior to 10 days before court</div></div>
+            </div>
+            <div id="atlResult" class="atl-result hidden"></div>
+          </div>
+          <div class="mt-10 hidden" id="mhSection">
+            <div class="check-item" id="mhCI" onclick="toggleCheck('mhReferral',this)"><input type="checkbox" id="mhReferral" onchange="calculate()"><div class="check-label">Morrison &amp; Hughes (MH) DUI Referral<span>Flat $6,000 — notify Amanda of $500 referral fee if signed</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="card">
+        <div class="card-header"><div class="step">2</div><h2>Add-ons &amp; Surcharges</h2></div>
+        <div class="card-body">
+          <div class="check-grid">
+            <div class="check-item" onclick="toggleCheck('ftaCheck',this)"><input type="checkbox" id="ftaCheck" onchange="calculate()"><div class="check-label">Failure to Appear (FTA)<span>+$500</span></div></div>
+            <div class="check-item" onclick="toggleCheck('shortNoticeCheck',this)"><input type="checkbox" id="shortNoticeCheck" onchange="calculate()"><div class="check-label">Within 10 Days of Court<span>+$500 short notice</span></div></div>
+            <div class="check-item" onclick="toggleCheck('piaCheck',this)"><input type="checkbox" id="piaCheck" onchange="calculate()"><div class="check-label">Plea in Absentia (PIA)<span>+$500 — judge's discretion</span></div></div>
+            <div class="check-item hidden" id="alsCI" onclick="toggleCheck('alsCheck',this)"><input type="checkbox" id="alsCheck" onchange="calculate()"><div class="check-label">ALS Hearing<span id="alsHint">+$1,500 or $2,500</span></div></div>
+            <div class="check-item hidden" id="invCI" onclick="toggleCheck('invCheck',this)"><input type="checkbox" id="invCheck" onchange="calculate()"><div class="check-label">Investigative Charge<span>+$1,500 (Cobb group only)</span></div></div>
+          </div>
+
+          <!-- DISCOUNT -->
+          <div class="mt-10">
+            <div class="section-divider">Discount</div>
+            <div class="check-item" id="discountCI" onclick="toggleDiscount(this)">
+              <input type="checkbox" id="discountCheck">
+              <div class="check-label">Apply a discount to this case<span>Requires authorization — discount will be deducted from case total</span></div>
+            </div>
+            <div class="discount-box hidden" id="discountBox">
+              <div class="discount-box-title">🔐 Discount Details</div>
+              <div class="discount-inputs">
+                <div class="field">
+                  <label>Discount Amount ($)</label>
+                  <input type="number" id="discountAmount" placeholder="e.g. 500" min="0" oninput="calculate()">
+                </div>
+                <div class="field">
+                  <label>Authorized By <span style="color:var(--danger)">*</span></label>
+                  <input type="text" id="discountAuth" placeholder="Full name required" oninput="calculate()">
+                  <div class="field-error" id="discountAuthError">Authorization name is required when applying a discount.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- REFERENCE -->
+      <div class="card">
+        <div class="ref-toggle" onclick="toggleRef()"><h3>📋 Case Type Definitions</h3><span class="ref-toggle-icon" id="refIcon">▼</span></div>
+        <div class="ref-content" id="refContent">
+          <div class="ref-type"><h4>Simple Misdemeanor</h4><ul><li>Shoplifting under $500 (1st offense)</li><li>Simple Battery (1st offense)</li><li>Marijuana Possession (1st offense)</li><li>Trespassing</li><li>Loitering</li><li>Pandering</li><li>Obstruction (Misdemeanor)</li><li>Domestic Violence</li></ul><div class="ref-note">Traffic with CDL priced the same.</div></div>
+          <div class="ref-type"><h4>Complex Misdemeanor</h4><ul><li>Any misdemeanor not listed as Simple</li><li>DUI</li><li>TPO hearing or TPO violation</li><li>Hit &amp; Run</li></ul><div class="ref-note">DUI priced the same as Complex Misdemeanor.</div></div>
+          <div class="ref-type"><h4>Simple Felony</h4><ul><li>Drug Possession (personal use)</li><li>Obstruction (Felony)</li><li>Aggravated Stalking / Battery / Assault</li><li>Criminal Damage to Property under $500</li><li>Fleeing &amp; Eluding (80mph+)</li><li>Shoplifting over $500</li></ul></div>
+          <div class="ref-type"><h4>Complex Felony</h4><ul><li>Criminal Damage to Property over $500</li><li>All crimes not listed above</li><li>Expert witnesses / child victims</li><li>Sexual crimes / drug distribution</li></ul><div class="ref-note">Not exhaustive — use judgment for unlisted charges.</div></div>
+        </div>
+      </div>
+
+      <!-- LIVE PREVIEW -->
+      <div id="pricePreview" class="hidden">
+        <div class="price-preview">
+          <div class="price-preview-label">Minimum case price</div>
+          <div class="price-preview-amount" id="previewAmount">$0</div>
+          <div class="price-preview-breakdown" id="previewBreakdown"></div>
+        </div>
+        <!-- Custom price override -->
+        <div class="custom-price-box mt-8">
+          <div class="custom-price-box-title">💲 Quoted Price</div>
+          <div class="custom-price-row">
+            <input type="number" id="customPrice" placeholder="Enter quoted price..." min="0" oninput="calculate()">
+          </div>
+          <div class="min-price-note" id="minPriceNote">Leave blank to use the minimum price. Must not be lower than the minimum.</div>
+        </div>
+        <div id="mhAlert" class="hidden mt-8 alert alert-warn"><span class="alert-icon">⚠</span><div><strong>MH Referral:</strong> If signed, notify <strong>Amanda</strong> — $500 referral fee owed to Morrison &amp; Hughes.</div></div>
+        <button class="add-btn" onclick="addToCart()">+ Add Case to Client Total</button>
+      </div>
+
+    </div>
+
+    <!-- RIGHT: Cart -->
+    <div class="cart-panel" id="cartPanel">
+      <div class="card">
+        <div class="cart-header-bar">
+          <h2>Client Total</h2>
+          <span class="cart-count-pill" id="cartCountPill">0 cases</span>
+        </div>
+        <div id="cartEmpty" class="cart-empty">
+          <div class="cart-empty-icon">🧾</div>
+          <div>No cases added yet.<br>Price a case and click<br>"Add to Client Total."</div>
+        </div>
+        <div id="cartItemsWrap" class="hidden">
+          <div id="cartItems"></div>
+          <div id="mergeZone"></div>
+          <div class="cart-totals" id="cartTotals"></div>
+
+          <!-- Payment plan -->
+          <div class="cart-payment">
+            <h3>Payment Plan</h3>
+            <div class="payment-inputs">
+              <div class="field"><label>Down Payment</label><input type="number" id="cartDown" placeholder="$0" min="0" oninput="renderCart()"></div>
+              <div class="field"><label>Installments</label><input type="number" id="cartInst" placeholder="e.g. 4" min="1" oninput="renderCart()"></div>
+            </div>
+            <div id="cartPaymentResult"></div>
+          </div>
+
+          <div class="cart-interest" id="cartInterest"></div>
+
+          <!-- Payment Scheduler -->
+          <div class="scheduler-section">
+            <div class="scheduler-title">📅 Payment Schedule</div>
+            <div class="scheduler-inputs" style="grid-template-columns:1fr">
+              <div class="field">
+                <label>Down Payment Date</label>
+                <input type="date" id="scheduleStart" oninput="renderCart()">
+                <div class="field-hint">Enter the date the down payment is received. Installments will fall on the first Friday on or after the 1st of each following month.</div>
+              </div>
+            </div>
+            <div id="scheduleTableWrap"></div>
+          </div>
+
+          <!-- Dragon name + PDF download -->
+          <div class="cart-footer">
+            <div>
+              <div class="cart-footer-label">Dragon Preparing Quote</div>
+              <input type="text" id="dragonName" placeholder="Enter your name..." oninput="renderCart()">
+            </div>
+            <button class="pdf-btn" id="pdfBtn" onclick="generatePDF()">⬇ Download Quote PDF</button>
+            <button class="cart-clear" onclick="clearCart()">✕ Clear all cases</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const LOCATIONS=[
+  {name:'Alpharetta',key:'g1_alpharetta',group:'g1',label:'Group 1'},
+  {name:'Barrow',key:'g1_barrow',group:'g1',label:'Group 1'},
+  {name:'Carroll',key:'g1_carroll',group:'g1',label:'Group 1'},
+  {name:'Chamblee',key:'g1_chamblee',group:'g1',label:'Group 1'},
+  {name:'Clarke',key:'g1_clarke',group:'g1',label:'Group 1'},
+  {name:'Cobb County',key:'g1_cobb',group:'g1',label:'Group 1'},
+  {name:'Douglas',key:'g1_douglas',group:'g1',label:'Group 1'},
+  {name:'Douglasville',key:'g1_douglasville',group:'g1',label:'Group 1'},
+  {name:'Duluth',key:'g1_duluth',group:'g1',label:'Group 1'},
+  {name:'Dunwoody',key:'g1_dunwoody',group:'g1',label:'Group 1'},
+  {name:'Forsyth County',key:'g1_forsyth',group:'g1',label:'Group 1'},
+  {name:'Gwinnett',key:'g1_gwinnett',group:'g1',label:'Group 1'},
+  {name:'Hall',key:'g1_hall',group:'g1',label:'Group 1'},
+  {name:'Jackson',key:'g1_jackson',group:'g1',label:'Group 1'},
+  {name:'Lawrenceville',key:'g1_lawrenceville',group:'g1',label:'Group 1'},
+  {name:'Marietta',key:'g1_marietta',group:'g1',label:'Group 1'},
+  {name:'Milton',key:'g1_milton',group:'g1',label:'Group 1'},
+  {name:'Norcross',key:'g1_norcross',group:'g1',label:'Group 1'},
+  {name:'Paulding',key:'g1_paulding',group:'g1',label:'Group 1'},
+  {name:'Roswell',key:'g1_roswell',group:'g1',label:'Group 1'},
+  {name:'Sandy Springs',key:'g1_sandy_springs',group:'g1',label:'Group 1'},
+  {name:'Smyrna',key:'g1_smyrna',group:'g1',label:'Group 1'},
+  {name:'Bartow',key:'g2_bartow',group:'g2',label:'Group 2'},
+  {name:'Cherokee',key:'g2_cherokee',group:'g2',label:'Group 2'},
+  {name:'DeKalb',key:'g2_dekalb',group:'g2',label:'Group 2'},
+  {name:'Fulton',key:'g2_fulton',group:'g2',label:'Group 2'},
+  {name:'Walton',key:'g2_walton',group:'g2',label:'Group 2'},
+  {name:'Coweta',key:'g3_coweta',group:'g3',label:'Group 3'},
+  {name:'Haralson',key:'g3_haralson',group:'g3',label:'Group 3'},
+  {name:'Heard',key:'g3_heard',group:'g3',label:'Group 3'},
+  {name:'Oconee',key:'g3_oconee',group:'g3',label:'Group 3'},
+  {name:'Rockdale',key:'g3_rockdale',group:'g3',label:'Group 3'},
+  {name:'Banks',key:'g4_banks',group:'g4',label:'Group 4'},
+  {name:'Clayton',key:'g4_clayton',group:'g4',label:'Group 4'},
+  {name:'Dawson',key:'g4_dawson',group:'g4',label:'Group 4'},
+  {name:'Fayette',key:'g4_fayette',group:'g4',label:'Group 4'},
+  {name:'Fannin',key:'g4_fannin',group:'g4',label:'Group 4'},
+  {name:'Floyd',key:'g4_floyd',group:'g4',label:'Group 4'},
+  {name:'Gilmer',key:'g4_gilmer',group:'g4',label:'Group 4'},
+  {name:'Gordon',key:'g4_gordon',group:'g4',label:'Group 4'},
+  {name:'Greene',key:'g4_greene',group:'g4',label:'Group 4'},
+  {name:'Habersham',key:'g4_habersham',group:'g4',label:'Group 4'},
+  {name:'Lumpkin',key:'g4_lumpkin',group:'g4',label:'Group 4'},
+  {name:'Morgan',key:'g4_morgan',group:'g4',label:'Group 4'},
+  {name:'Newton',key:'g4_newton',group:'g4',label:'Group 4'},
+  {name:'Pickens',key:'g4_pickens',group:'g4',label:'Group 4'},
+  {name:'Polk',key:'g4_polk',group:'g4',label:'Group 4'},
+  {name:'Rabun',key:'g4_rabun',group:'g4',label:'Group 4'},
+  {name:'Union',key:'g4_union',group:'g4',label:'Group 4'},
+  {name:'Henry County',key:'g5_henry',group:'g5',label:'Group 5 — Refer Out',special:'henry'},
+  {name:'Other County (Group 5)',key:'g5_other',group:'g5',label:'Group 5 — Verify First',special:'g5'},
+  {name:'Atlanta Municipal Court',key:'atl_muni',group:null,label:'Special Conditions',special:'atl'},
+  {name:'Fayetteville',key:'dnh_fayetteville',group:null,label:'Do Not Handle',special:'dnh'}
+];
+
+let selectedLocation=null,acIndex=-1,acFiltered=[],cart=[],mergeApplied=null;
+
+let pricing={
+  probation:     {g1:2000, g2:2600, g3:3200, g4:4000, g5:null},
+  traffic:       {g1:2875, g2:3600, g3:4200, g4:5500, g5:null},
+  simple_misd:   {g1:3875, g2:4600, g3:4800, g4:5900, g5:6550},
+  traffic_cdl:   {g1:3875, g2:4600, g3:4800, g4:5900, g5:6550},
+  complex_misd:  {g1:4875, g2:5600, g3:6300, g4:6950, g5:7550},
+  dui:           {g1:4875, g2:5600, g3:6300, g4:6950, g5:7550},
+  simple_felony: {g1:12500,g2:12800,g3:14600,g4:15500,g5:20000},
+  complex_felony:{g1:15000,g2:17800,g3:19500,g4:25000,g5:28000},
+  federal:       {g1:40000,g2:40000,g3:40000,g4:40000,g5:40000},
+  murder:        {g1:50000,g2:50000,g3:50000,g4:50000,g5:50000}
+};
+let surcharges={fta:500,shortNotice:500,pia:500,als_cobb_group:1500,als_other:2500,investigative:1500};
+const ALS_COBB=['g1_cobb','g1_gwinnett','g1_hall','g1_forsyth','g1_douglas'];
+const INV_ALLOWED=['g1_cobb','g1_marietta','g1_smyrna','g1_roswell','g1_sandy_springs','g1_norcross','g1_gwinnett'];
+
+function fmt(n){return '$'+Math.round(n).toLocaleString('en-US')}
+function fmtDate(d){return d.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}
+
+// ─── Autocomplete ─────────────────────────────────────────────────
+function onLocationInput(){
+  const val=document.getElementById('locationInput').value.trim().toLowerCase();
+  const dd=document.getElementById('acDropdown');
+  acIndex=-1;
+  if(!val){dd.classList.remove('open');dd.innerHTML='';selectedLocation=null;clearLocState();return;}
+  acFiltered=LOCATIONS.filter(l=>l.name.toLowerCase().includes(val));
+  if(!acFiltered.length){dd.innerHTML='<div class="ac-no-results">No matching location found</div>';dd.classList.add('open');selectedLocation=null;clearLocState();return;}
+  dd.innerHTML=acFiltered.map((l,i)=>{let gc=l.group||'special';if(l.special==='dnh')gc='dnh';else if(l.special)gc='warn';return `<div class="ac-item" onmousedown="selectLocation(${i})"><span class="ac-item-name">${l.name}</span><span class="ac-item-group ${gc}">${l.label}</span></div>`;}).join('');
+  dd.classList.add('open');
+}
+function onLocationKey(e){
+  const items=document.getElementById('acDropdown').querySelectorAll('.ac-item');
+  if(e.key==='ArrowDown'){e.preventDefault();acIndex=Math.min(acIndex+1,items.length-1);items.forEach((el,i)=>el.classList.toggle('active',i===acIndex));}
+  else if(e.key==='ArrowUp'){e.preventDefault();acIndex=Math.max(acIndex-1,0);items.forEach((el,i)=>el.classList.toggle('active',i===acIndex));}
+  else if(e.key==='Enter'&&acIndex>=0)selectLocation(acIndex);
+  else if(e.key==='Escape')document.getElementById('acDropdown').classList.remove('open');
+}
+function selectLocation(idx){
+  const loc=acFiltered[idx];selectedLocation=loc;
+  document.getElementById('locationInput').value=loc.name;
+  document.getElementById('acDropdown').classList.remove('open');
+  applyLocation(loc);
+}
+function clearLocState(){
+  document.getElementById('locationAlerts').innerHTML='';
+  document.getElementById('locationBadge').innerHTML='';
+  document.getElementById('atlModal').classList.add('hidden');
+  document.getElementById('pricePreview').classList.add('hidden');
+  document.getElementById('invCI').classList.add('hidden');
+  document.getElementById('alsCI').classList.add('hidden');
+  document.getElementById('locationInput').classList.remove('matched','nomatch');
+}
+function applyLocation(loc){
+  const alertDiv=document.getElementById('locationAlerts');
+  alertDiv.innerHTML='';
+  document.getElementById('atlModal').classList.add('hidden');
+  document.getElementById('pricePreview').classList.add('hidden');
+  document.getElementById('locationInput').classList.remove('matched','nomatch');
+  let bc=loc.group||'special';
+  if(loc.special==='dnh')bc='special';else if(loc.special)bc='g5';
+  document.getElementById('locationBadge').innerHTML=`<span class="location-badge ${bc}">${loc.label}</span>`;
+  if(loc.special==='dnh'){document.getElementById('locationInput').classList.add('nomatch');alertDiv.innerHTML=`<div class="alert alert-danger"><span class="alert-icon">🚫</span><div><strong>Do Not Handle.</strong> We do not accept cases from Fayetteville.</div></div>`;return;}
+  if(loc.special==='henry'){document.getElementById('locationInput').classList.add('nomatch');alertDiv.innerHTML=`<div class="alert alert-warn"><span class="alert-icon">⚠</span><div><strong>Henry County — Refer Out.</strong> Refer to <strong>Nicola Cummings</strong> at <strong>(470) 222-2222</strong>.</div></div>`;return;}
+  if(loc.special==='atl'){
+    document.getElementById('locationInput').classList.add('nomatch');
+    document.getElementById('atlModal').classList.remove('hidden');
+    ['atlGab','atlDav','atlTen'].forEach(id=>document.getElementById(id).checked=false);
+    ['atlGabCI','atlDavCI','atlTenCI'].forEach(id=>document.getElementById(id).classList.remove('checked'));
+    document.getElementById('atlResult').classList.add('hidden');return;
+  }
+  if(loc.special==='g5')alertDiv.innerHTML=`<div class="alert alert-warn"><span class="alert-icon">⚠</span><div><strong>Group 5 — Verify with management</strong> before quoting this location.</div></div>`;
+  document.getElementById('locationInput').classList.add('matched');
+  const invOk=INV_ALLOWED.includes(loc.key);
+  document.getElementById('invCI').classList.toggle('hidden',!invOk);
+  if(!invOk){document.getElementById('invCheck').checked=false;document.getElementById('invCI').classList.remove('checked');}
+  document.getElementById('alsHint').textContent=ALS_COBB.includes(loc.key)?'+$1,500 (Cobb group county)':'+$2,500 (all other counties)';
+  calculate();
+}
+function checkAtlanta(){
+  const gab=document.getElementById('atlGab').checked,dav=document.getElementById('atlDav').checked,ten=document.getElementById('atlTen').checked;
+  const r=document.getElementById('atlResult');r.classList.remove('hidden','atl-ok','atl-no');
+  if((gab||dav)&&ten){
+    r.classList.add('atl-ok');r.textContent='✓ Eligible — proceed with pricing.';
+    document.getElementById('locationInput').classList.remove('nomatch');document.getElementById('locationInput').classList.add('matched');
+    document.getElementById('locationBadge').innerHTML='<span class="location-badge g2">Atlanta Municipal — Eligible</span>';
+    selectedLocation={key:'g2_fulton',group:'g2',name:'Atlanta Municipal Court',label:'Group 2'};calculate();
+  } else {
+    r.classList.add('atl-no');
+    if(!ten&&!(gab||dav))r.textContent='✗ Neither attorney available and timeline not met — refer out.';
+    else if(!ten)r.textContent='✗ Timeline not met — client must be signed & paid before 10-day window. Refer out.';
+    else r.textContent='✗ Neither Gabriella nor David is available — refer out.';
+    document.getElementById('pricePreview').classList.add('hidden');selectedLocation=null;
+  }
+}
+function onCaseTypeChange(){
+  const ct=document.getElementById('caseType').value,isDUI=ct==='dui';
+  document.getElementById('alsCI').classList.toggle('hidden',!isDUI);
+  document.getElementById('mhSection').classList.toggle('hidden',!isDUI);
+  if(!isDUI){document.getElementById('alsCheck').checked=false;document.getElementById('alsCI').classList.remove('checked');document.getElementById('mhReferral').checked=false;document.getElementById('mhCI').classList.remove('checked');}
+  calculate();
+}
+function toggleDiscount(item){
+  const cb=document.getElementById('discountCheck');cb.checked=!cb.checked;item.classList.toggle('checked',cb.checked);
+  document.getElementById('discountBox').classList.toggle('hidden',!cb.checked);
+  if(!cb.checked){document.getElementById('discountAmount').value='';document.getElementById('discountAuth').value='';}
+  calculate();
+}
+
+// ─── Calculate ────────────────────────────────────────────────────
+function calculate(){
+  const ct=document.getElementById('caseType').value;
+  if(!ct||!selectedLocation||!selectedLocation.group){document.getElementById('pricePreview').classList.add('hidden');return;}
+  const group=selectedLocation.group;
+  let base=pricing[ct]?pricing[ct][group]:null;
+  const mh=ct==='dui'&&document.getElementById('mhReferral').checked;
+  if(mh)base=6000;
+  if(base===null){document.getElementById('pricePreview').classList.add('hidden');return;}
+  let total=base,items=[{label:'Base price',value:base}];
+  [{id:'ftaCheck',label:'FTA surcharge',key:'fta'},{id:'shortNoticeCheck',label:'Short notice',key:'shortNotice'},{id:'piaCheck',label:'PIA',key:'pia'}].forEach(c=>{if(document.getElementById(c.id).checked){const v=surcharges[c.key];total+=v;items.push({label:c.label,value:v});}});
+  if(ct==='dui'&&document.getElementById('alsCheck').checked){const v=ALS_COBB.includes(selectedLocation.key)?surcharges.als_cobb_group:surcharges.als_other;total+=v;items.push({label:'ALS Hearing',value:v});}
+  if(document.getElementById('invCheck').checked){total+=surcharges.investigative;items.push({label:'Investigative',value:surcharges.investigative});}
+  // Discount
+  let discountAmt=0,discountAuth='',discountValid=true;
+  if(document.getElementById('discountCheck').checked){
+    discountAmt=parseFloat(document.getElementById('discountAmount').value)||0;
+    discountAuth=document.getElementById('discountAuth').value.trim();
+    if(discountAmt>0&&!discountAuth){
+      discountValid=false;
+      document.getElementById('discountAuth').classList.add('input-error');
+      document.getElementById('discountAuthError').classList.add('show');
+    } else {
+      document.getElementById('discountAuth').classList.remove('input-error');
+      document.getElementById('discountAuthError').classList.remove('show');
+    }
+    if(discountAmt>0&&discountAuth)items.push({label:`Discount (auth: ${discountAuth})`,value:-discountAmt,isDiscount:true});
+    total=Math.max(0,total-discountAmt);
+  }
+  document.getElementById('previewAmount').textContent=fmt(total);
+  document.getElementById('previewBreakdown').innerHTML=items.slice(1).map(i=>`<div class="pb-row"><span class="pb-row-label">${i.isDiscount?'−':'+'}  ${i.label}</span><span class="pb-row-value${i.isDiscount?' discount':''}">${i.isDiscount?'− ':'+'} ${fmt(Math.abs(i.value))}</span></div>`).join('');
+  document.getElementById('pricePreview').classList.remove('hidden');
+  document.getElementById('mhAlert').classList.toggle('hidden',!mh);
+
+  // Custom price override
+  const customPriceInput=document.getElementById('customPrice');
+  const customPriceVal=parseFloat(customPriceInput.value)||0;
+  const minPriceNote=document.getElementById('minPriceNote');
+  let quotedTotal=total;
+  let customPriceError=false;
+  if(customPriceVal>0){
+    if(customPriceVal<total){
+      customPriceError=true;
+      customPriceInput.classList.add('price-error');
+      minPriceNote.textContent=`⚠ Quoted price cannot be below the minimum of ${fmt(total)}.`;
+      minPriceNote.classList.add('error');
+    } else {
+      customPriceInput.classList.remove('price-error');
+      minPriceNote.textContent=`✓ Quoting ${fmt(customPriceVal)} — minimum is ${fmt(total)}.`;
+      minPriceNote.classList.remove('error');
+      quotedTotal=customPriceVal;
+    }
+  } else {
+    customPriceInput.classList.remove('price-error');
+    minPriceNote.textContent=`Leave blank to use the minimum price. Must not be lower than the minimum.`;
+    minPriceNote.classList.remove('error');
+  }
+
+  window._currentCalc={ct,loc:selectedLocation,base,total,quotedTotal,items,mh,discountAmt,discountAuth,discountValid,customPriceVal,customPriceError};
+}
+
+// ─── Cart ─────────────────────────────────────────────────────────
+function addToCart(){
+  if(!window._currentCalc)return;
+  const c=window._currentCalc;
+  if(c.discountAmt>0&&!c.discountAuth){
+    document.getElementById('discountAuth').classList.add('input-error');
+    document.getElementById('discountAuthError').classList.add('show');
+    document.getElementById('discountAuth').focus();
+    return;
+  }
+  if(c.customPriceError){
+    document.getElementById('customPrice').focus();
+    return;
+  }
+  const typeLabels={probation:'Probation',traffic:'Traffic (Non DUI)',simple_misd:'Simple Misdemeanor',traffic_cdl:'Traffic with CDL',complex_misd:'Complex Misdemeanor',dui:'DUI',simple_felony:'Simple Felony',complex_felony:'Complex Felony',federal:'Federal',murder:'Murder'};
+  const finalTotal=c.quotedTotal;
+  const isCustom=c.customPriceVal>0&&c.customPriceVal>c.total;
+  cart.push({id:Date.now(),ct:c.ct,ctLabel:typeLabels[c.ct]||c.ct,locKey:c.loc.key,locName:c.loc.name,group:c.loc.group,base:c.base,minimumTotal:c.total,total:finalTotal,isCustomPrice:isCustom,items:c.items,mh:c.mh,discountAmt:c.discountAmt,discountAuth:c.discountAuth,isFelony:['simple_felony','complex_felony','federal','murder'].includes(c.ct),isProbation:c.ct==='probation'});
+  mergeApplied=null;renderCart();resetForm();scrollToCart();
+}
+function removeFromCart(id){
+  cart=cart.filter(c=>c.id!==id);
+  if(mergeApplied&&(mergeApplied.idA===id||mergeApplied.idB===id))mergeApplied=null;
+  renderCart();
+}
+function clearCart(){cart=[];mergeApplied=null;renderCart();}
+function applyMerge(idA,idB){mergeApplied={idA,idB};renderCart();}
+function removeMerge(){mergeApplied=null;renderCart();}
+
+function renderCart(){
+  const count=cart.length;
+  document.getElementById('headerCartCount').textContent=count;
+  document.getElementById('cartCountPill').textContent=count===1?'1 case':`${count} cases`;
+  document.getElementById('cartEmpty').classList.toggle('hidden',count>0);
+  document.getElementById('cartItemsWrap').classList.toggle('hidden',count===0);
+  if(!count)return;
+  let itemsHtml='';
+  cart.forEach(c=>{
+    const addons=c.items.slice(1).map(it=>it.isDiscount?`<span class="addon-tag discount">Discount: −${fmt(Math.abs(it.value))} (auth: ${c.discountAuth})</span>`:`<span class="addon-tag">${it.label}</span>`).join('');
+    const customTag=c.isCustomPrice?`<span class="addon-tag" style="background:#E8F0FE;color:#1A3A8A">Custom price (min: ${fmt(c.minimumTotal)})</span>`:'';
+    const isMergeA=mergeApplied&&mergeApplied.idA===c.id,isMergeB=mergeApplied&&mergeApplied.idB===c.id;
+    let mergeTag=isMergeA?'<span class="addon-tag" style="background:#EAF5EE;color:var(--green)">merged (full)</span>':'';
+    if(isMergeB)mergeTag='<span class="addon-tag" style="background:#EAF5EE;color:var(--green)">merged (50% off)</span>';
+    itemsHtml+=`<div class="cart-item"><div class="cart-item-header"><div><div class="cart-item-title">${c.ctLabel}${c.mh?' <span style="font-size:11px;color:var(--gold-dark)">[MH]</span>':''}</div><div class="cart-item-sub">${c.locName} · Group ${c.group.replace('g','')}</div></div><div style="display:flex;align-items:center;gap:6px"><span class="cart-item-price">${fmt(c.total)}</span><button class="cart-item-remove" onclick="removeFromCart(${c.id})">✕</button></div></div>${addons||customTag||mergeTag?`<div class="cart-item-addons">${addons}${customTag}${mergeTag}</div>`:''}</div>`;
+  });
+  document.getElementById('cartItems').innerHTML=itemsHtml;
+  let mergeZoneHtml='';
+  if(!mergeApplied&&cart.length>=2){
+    const locGroups={};cart.forEach(c=>{if(!locGroups[c.locKey])locGroups[c.locKey]=[];locGroups[c.locKey].push(c);});
+    for(const lk in locGroups){const grp=locGroups[lk];if(grp.length>=2){const[a,b]=grp.sort((x,y)=>y.total-x.total);mergeZoneHtml=`<div class="merge-alert"><strong>⚠ Merge opportunity detected!</strong><br>${a.ctLabel} &amp; ${b.ctLabel} are both in <strong>${a.locName}</strong>.<br>If separate incident dates, a <strong>50% discount</strong> applies to the lower case (${fmt(b.total)}).<br><button class="merge-btn" onclick="applyMerge(${a.id},${b.id})">Apply 50% Merge Discount → saves ${fmt(b.total*0.5)}</button></div>`;break;}}
+  }
+  if(mergeApplied){const cA=cart.find(c=>c.id===mergeApplied.idA),cB=cart.find(c=>c.id===mergeApplied.idB);if(cA&&cB)mergeZoneHtml=`<div class="merge-applied"><span>✓ Merge discount applied — ${fmt(cB.total*0.5)} saved on ${cB.ctLabel}</span><button class="merge-remove-btn" onclick="removeMerge()">✕</button></div>`;}
+  document.getElementById('mergeZone').innerHTML=mergeZoneHtml;
+  let subtotal=cart.reduce((s,c)=>s+c.total,0),mergeDiscount=0;
+  if(mergeApplied){const cB=cart.find(c=>c.id===mergeApplied.idB);if(cB)mergeDiscount=cB.total*0.5;}
+  const grandTotal=subtotal-mergeDiscount;
+  let totHtml=`<div class="cart-total-row"><span class="cart-total-row-label">Subtotal (${cart.length} case${cart.length>1?'s':''})</span><span class="cart-total-row-value">${fmt(subtotal)}</span></div>`;
+  if(mergeDiscount>0)totHtml+=`<div class="cart-total-row deduction"><span class="cart-total-row-label">Merge discount</span><span class="cart-total-row-value">− ${fmt(mergeDiscount)}</span></div>`;
+  totHtml+=`<div class="cart-total-row grand"><span class="cart-total-row-label">Grand Total</span><span class="cart-total-row-value">${fmt(grandTotal)}</span></div>`;
+  document.getElementById('cartTotals').innerHTML=totHtml;
+  const hasProbOnly=cart.every(c=>c.isProbation),dp=parseFloat(document.getElementById('cartDown').value)||0,ni=parseInt(document.getElementById('cartInst').value)||0;
+  let pmHtml='';
+  if(hasProbOnly)pmHtml=`<div class="alert alert-warn" style="font-size:12px"><span class="alert-icon">⚠</span><div>All cases are probation — single payment only.</div></div>`;
+  else if(ni>0){const remaining=Math.max(0,grandTotal-dp),inst=remaining/ni;pmHtml=`<div class="payment-result"><div class="payment-result-grid">${dp>0?`<div class="pr-box"><div class="pr-label">Down Payment</div><div class="pr-value">${fmt(dp)}</div></div>`:''}<div class="pr-box"><div class="pr-label">${ni} Installment${ni>1?'s':''}</div><div class="pr-value">${fmt(inst)}</div></div><div class="pr-box"><div class="pr-label">Balance</div><div class="pr-value sm">${fmt(remaining)}</div></div></div></div>`;}
+  document.getElementById('cartPaymentResult').innerHTML=pmHtml;
+  const hasFelony=cart.some(c=>c.isFelony),deadline=hasFelony?90:60;
+  document.getElementById('cartInterest').innerHTML=`<strong>Interest-free:</strong> ${deadline} days${hasFelony?' (felony case present)':' (misdemeanor)'}. After deadline: <strong>+$250/month</strong>.`;
+  renderSchedule(grandTotal,dp,ni);
+}
+
+// ─── PDF Generation ───────────────────────────────────────────────
+function renderSchedule(grandTotal,dp,ni){
+  const wrap=document.getElementById('scheduleTableWrap');
+  if(!ni||ni<1||!grandTotal){wrap.innerHTML='<p style="font-size:12px;color:var(--text3);font-style:italic">Enter installments and a start date to generate a schedule.</p>';return;}
+  const startVal=document.getElementById('scheduleStart').value;
+  if(!startVal){wrap.innerHTML='<p style="font-size:12px;color:var(--text3);font-style:italic">Select the down payment date (first Friday) to generate the schedule.</p>';return;}
+  const firstDate=new Date(startVal+'T12:00:00');
+  // Each installment falls on the first Friday on or after the 1st of each subsequent month
+  // e.g. down payment July 1 -> inst 1 = first Friday on/after Aug 1, inst 2 = first Friday on/after Sep 1, etc.
+  function firstFridayOfOrAfter(year, month){
+    // month is 0-indexed
+    const d=new Date(year, month, 1, 12, 0, 0);
+    const day=d.getDay(); // 0=Sun,5=Fri
+    const offset=day<=5?(5-day):(5-day+7);
+    return new Date(d.getTime()+offset*86400000);
+  }
+  const remaining=Math.max(0,grandTotal-dp);
+  const instAmt=remaining/ni;
+  let dates=[];
+  let startMonth=firstDate.getMonth()+1; // next month after down payment
+  let startYear=firstDate.getFullYear();
+  if(startMonth>11){startMonth=0;startYear++;}
+  for(let i=0;i<ni;i++){
+    let m=startMonth+i;
+    let y=startYear;
+    while(m>11){m-=12;y++;}
+    dates.push(firstFridayOfOrAfter(y,m));
+  }
+  const firstFriday=dates[0];
+  const lastDate=dates[dates.length-1];
+  let html=warnHtml+`<table class="schedule-table"><thead><tr><th>#</th><th>Due Date (Friday)</th><th>Amount</th><th>Running Balance</th></tr></thead><tbody>`;
+  const firstFridayLabel=firstFriday.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+  const sameDay=false; // down payment always precedes first Friday installment
+  if(dp>0)html+=`<tr><td style="color:var(--gold-dark);font-weight:600">↓</td><td style="color:var(--gold-dark);font-weight:600">Down Payment — ${firstDate.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'})}</td><td style="color:var(--gold-dark);font-weight:600">${fmt(dp)}</td><td>${fmt(remaining)}</td></tr>`;
+  html+=`<tr style="background:#F0F4FF"><td colspan="4" style="padding:5px 8px;font-size:11px;color:#1A3A8A">↳ First installment: first Friday on or after the 1st of next month — <strong>${firstFriday.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"})}</strong></td></tr>`;
+  let balance=remaining;
+  dates.forEach((d,i)=>{
+    balance=Math.max(0,balance-instAmt);
+    const isLast=i===dates.length-1;
+    html+=`<tr><td>${i+1}</td><td>${d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'})}</td><td>${fmt(instAmt)}</td><td>${isLast?'<strong>$0 — Paid in Full</strong>':fmt(balance)}</td></tr>`;
+  });
+  html+=`</tbody></table>`;
+  html+=`<div style="font-size:11px;color:var(--text3);margin-top:6px">First Friday of each month · ${ni} payment${ni>1?'s':''} of <strong>${fmt(instAmt)}</strong>${dp>0?` after ${fmt(dp)} down`:''} · Final payment: <strong>${lastDate.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}</strong></div>`;
+  wrap.innerHTML=html;
+  // Store for PDF
+  window._scheduleData={dates,instAmt,dp,ni,remaining,grandTotal,lastDate,firstDate,firstFriday,sameDay};
+}
+
+function generatePDF(){
+  if(!cart.length)return;
+  const dragonName=document.getElementById('dragonName').value.trim()||'—';
+  const dp=parseFloat(document.getElementById('cartDown').value)||0;
+  const ni=parseInt(document.getElementById('cartInst').value)||0;
+  let subtotal=cart.reduce((s,c)=>s+c.total,0),mergeDiscount=0;
+  if(mergeApplied){const cB=cart.find(c=>c.id===mergeApplied.idB);if(cB)mergeDiscount=cB.total*0.5;}
+  const grandTotal=subtotal-mergeDiscount;
+  const hasFelony=cart.some(c=>c.isFelony),deadline=hasFelony?90:60;
+  const remaining=Math.max(0,grandTotal-dp),instAmt=ni>0?remaining/ni:0;
+  const today=fmtDate(new Date());
+
+  // Build case rows HTML
+  let caseRowsHTML='';
+  cart.forEach((c,i)=>{
+    const isMergeB=mergeApplied&&mergeApplied.idB===c.id;
+    const mergeNote=isMergeB?'<span style="color:#1A6B3A;font-size:11px;margin-left:6px">● 50% merge applied</span>':'';
+    let lineItems='';
+    c.items.forEach(it=>{
+      if(it.isDiscount){lineItems+=`<tr><td style="padding:3px 8px;color:#5A1A8A;font-size:12px">↓ Discount (authorized by: ${c.discountAuth})</td><td style="padding:3px 8px;text-align:right;color:#5A1A8A;font-size:12px">− ${fmt(Math.abs(it.value))}</td></tr>`;}
+      else if(it.label!=='Base price'){lineItems+=`<tr><td style="padding:3px 8px;color:#555;font-size:12px">+ ${it.label}</td><td style="padding:3px 8px;text-align:right;color:#555;font-size:12px">+ ${fmt(it.value)}</td></tr>`;}
+    });
+    caseRowsHTML+=`
+      <div style="margin-bottom:16px;border:1px solid #DDD;border-radius:8px;overflow:hidden">
+        <div style="background:#F0EDE8;padding:10px 14px;display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <span style="font-weight:700;font-size:14px;color:#1A1A1A">Case ${i+1}: ${c.ctLabel}</span>
+            ${mergeNote}
+            <div style="font-size:12px;color:#666;margin-top:2px">${c.locName} · Group ${c.group.replace('g','')}</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:16px;font-weight:700;color:#8B1A1A">${fmt(c.total)}</div>
+            ${c.isCustomPrice?`<div style="font-size:11px;color:#888;margin-top:2px">min: ${fmt(c.minimumTotal)}</div>`:''}
+          </div>
+        </div>
+        <table style="width:100%;border-collapse:collapse">
+          <tr><td style="padding:4px 8px;font-size:12px;color:#1A1A1A">Base price (minimum)</td><td style="padding:4px 8px;text-align:right;font-size:12px;color:#1A1A1A">${fmt(c.base)}</td></tr>
+          ${lineItems}
+          ${c.isCustomPrice?`<tr><td style="padding:4px 8px;font-size:12px;color:#1A3A8A;font-weight:600">Custom quoted price</td><td style="padding:4px 8px;text-align:right;font-size:12px;color:#1A3A8A;font-weight:600">${fmt(c.total)}</td></tr>`:''}
+          ${c.mh?`<tr><td colspan="2" style="padding:3px 8px;font-size:11px;color:#7A4800;font-style:italic">⚠ MH Referral — notify Amanda of $500 referral fee</td></tr>`:''}
+        </table>
+      </div>`;
+  });
+
+  // Payment section
+  let paymentHTML='<p style="color:#888;font-size:13px;font-style:italic">No payment plan entered.</p>';
+  if(cart.every(c=>c.isProbation)){paymentHTML='<p style="color:#7A4800;font-size:13px">⚠ All cases are probation — single payment only.</p>';}
+  else if(ni>0){
+    paymentHTML=`<table style="width:100%;border-collapse:collapse">
+      ${dp>0?`<tr><td style="padding:5px 0;font-size:13px;color:#555">Down Payment</td><td style="padding:5px 0;text-align:right;font-size:13px;font-weight:600">${fmt(dp)}</td></tr>`:''}
+      <tr><td style="padding:5px 0;font-size:13px;color:#555">Number of Installments</td><td style="padding:5px 0;text-align:right;font-size:13px;font-weight:600">${ni}</td></tr>
+      <tr><td style="padding:5px 0;font-size:13px;color:#555">Amount per Installment</td><td style="padding:5px 0;text-align:right;font-size:13px;font-weight:600">${fmt(instAmt)}</td></tr>
+      <tr><td style="padding:5px 0;font-size:13px;color:#555">Remaining Balance</td><td style="padding:5px 0;text-align:right;font-size:13px;font-weight:600">${fmt(remaining)}</td></tr>
+    </table>`;
+  }
+
+  // Payment Schedule
+  let scheduleHTML='';
+  const sd=window._scheduleData;
+  if(sd&&sd.dates&&sd.dates.length>0){
+    let schedRows='';
+    if(sd.dp>0){
+      schedRows+=`<tr style="background:#FEF5E2"><td style="padding:5px 8px;font-size:12px;font-weight:600;color:#A8882A">↓</td><td style="padding:5px 8px;font-size:12px;font-weight:600;color:#A8882A">Down Payment — ${sd.firstDate.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'})}</td><td style="padding:5px 8px;font-size:12px;font-weight:600;color:#A8882A">${fmt(sd.dp)}</td><td style="padding:5px 8px;font-size:12px;color:#A8882A">${fmt(sd.remaining)}</td></tr>`;
+      schedRows+=`<tr style="background:#EBF4FE"><td colspan="4" style="padding:4px 8px;font-size:11px;color:#1A3A8A">↳ First installment: first Friday on or after the 1st of next month — <strong>${sd.firstFriday.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'})}</strong></td></tr>`;
+    }
+    let bal=sd.remaining;
+    sd.dates.forEach((d,i)=>{
+      bal=Math.max(0,bal-sd.instAmt);
+      const isLast=i===sd.dates.length-1;
+      const bg=i%2===0?'#FFF':'#F7F5F2';
+      schedRows+=`<tr style="background:${isLast?'#F0EDE8':bg}"><td style="padding:5px 8px;font-size:12px;${isLast?'font-weight:700':''}">${i+1}</td><td style="padding:5px 8px;font-size:12px;${isLast?'font-weight:700':''}">${d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'})}</td><td style="padding:5px 8px;font-size:12px;${isLast?'font-weight:700':''}">${fmt(sd.instAmt)}</td><td style="padding:5px 8px;font-size:12px;${isLast?'font-weight:700':''}">${isLast?'$0 — Paid in Full':fmt(bal)}</td></tr>`;
+    });
+    scheduleHTML=`
+      <div style="margin-bottom:24px">
+        <div style="font-size:13px;font-weight:700;color:#8B1A1A;text-transform:uppercase;letter-spacing:0.5px;border-bottom:2px solid #C9A84C;padding-bottom:6px;margin-bottom:14px">Payment Schedule</div>
+        <div style="font-size:12px;color:#555;margin-bottom:10px">First Friday of each month · ${sd.ni} payment${sd.ni>1?'s':''} of <strong>${fmt(sd.instAmt)}</strong>${sd.dp>0?` after ${fmt(sd.dp)} down payment on ${sd.firstDate.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'})}`:''} · Final payment: <strong>${sd.lastDate.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})}</strong></div>
+        <table style="width:100%;border-collapse:collapse;border:1px solid #DDD;border-radius:6px;overflow:hidden">
+          <thead><tr style="background:#8B1A1A"><th style="padding:7px 8px;color:#FFF;text-align:left;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.3px">#</th><th style="padding:7px 8px;color:#FFF;text-align:left;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.3px">Due Date (Friday)</th><th style="padding:7px 8px;color:#FFF;text-align:left;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.3px">Amount</th><th style="padding:7px 8px;color:#FFF;text-align:left;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.3px">Running Balance</th></tr></thead>
+          <tbody>${schedRows}</tbody>
+        </table>
+      </div>`;
+  }
+
+  const win=window.open('','_blank');
+  if(!win){alert('Pop-up blocked! Please allow pop-ups for this page and try again.');return;}
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Rohan Law — Case Quote</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Segoe UI',system-ui,sans-serif;color:#1A1A1A;font-size:14px;background:#FFF;padding:0}
+    @media print{body{padding:0}button{display:none!important}.no-print{display:none!important}}
+  </style></head><body>
+  <div style="max-width:760px;margin:0 auto;padding:32px">
+
+    <!-- Header -->
+    <div style="background:#8B1A1A;border-radius:10px 10px 0 0;padding:24px 28px;display:flex;align-items:center;justify-content:space-between;border-bottom:4px solid #C9A84C">
+      <div style="display:flex;align-items:center;gap:14px">
+        <div style="width:48px;height:48px;background:#C9A84C;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;color:#6B1212">RL</div>
+        <div>
+          <div style="color:#FFF;font-size:20px;font-weight:700;letter-spacing:0.3px">Rohan Law PC</div>
+          <div style="color:rgba(255,255,255,0.7);font-size:12px;margin-top:2px">Case Fee Quote</div>
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div style="color:rgba(255,255,255,0.7);font-size:11px;text-transform:uppercase;letter-spacing:0.5px">Date Prepared</div>
+        <div style="color:#FFF;font-size:14px;font-weight:600;margin-top:2px">${today}</div>
+        <div style="color:rgba(255,255,255,0.7);font-size:11px;margin-top:6px;text-transform:uppercase;letter-spacing:0.5px">Prepared By</div>
+        <div style="color:#C9A84C;font-size:13px;font-weight:600;margin-top:2px">${dragonName}</div>
+      </div>
+    </div>
+
+    <!-- Body -->
+    <div style="border:1px solid #DDD;border-top:none;border-radius:0 0 10px 10px;padding:24px 28px">
+
+      <!-- Cases -->
+      <div style="margin-bottom:24px">
+        <div style="font-size:13px;font-weight:700;color:#8B1A1A;text-transform:uppercase;letter-spacing:0.5px;border-bottom:2px solid #C9A84C;padding-bottom:6px;margin-bottom:14px">Case Details</div>
+        ${caseRowsHTML}
+      </div>
+
+      <!-- Totals -->
+      <div style="background:#F7F5F2;border-radius:8px;padding:16px 20px;margin-bottom:24px">
+        <div style="font-size:13px;font-weight:700;color:#8B1A1A;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px">Summary</div>
+        <table style="width:100%;border-collapse:collapse">
+          <tr><td style="padding:4px 0;font-size:13px;color:#555">Subtotal (${cart.length} case${cart.length>1?'s':''})</td><td style="padding:4px 0;text-align:right;font-size:13px;font-weight:600">${fmt(subtotal)}</td></tr>
+          ${mergeDiscount>0?`<tr><td style="padding:4px 0;font-size:13px;color:#1A6B3A">Merge discount (50% on lower case)</td><td style="padding:4px 0;text-align:right;font-size:13px;font-weight:600;color:#1A6B3A">− ${fmt(mergeDiscount)}</td></tr>`:''}
+          <tr><td style="padding:10px 0 4px;font-size:16px;font-weight:700;color:#1A1A1A;border-top:1px solid #CCC">Total Fee</td><td style="padding:10px 0 4px;text-align:right;font-size:20px;font-weight:700;color:#8B1A1A;border-top:1px solid #CCC">${fmt(grandTotal)}</td></tr>
+        </table>
+      </div>
+
+      <!-- Payment Plan -->
+      <div style="margin-bottom:24px">
+        <div style="font-size:13px;font-weight:700;color:#8B1A1A;text-transform:uppercase;letter-spacing:0.5px;border-bottom:2px solid #C9A84C;padding-bottom:6px;margin-bottom:14px">Payment Plan</div>
+        ${paymentHTML}
+      </div>
+
+      <!-- Payment Schedule -->
+      ${scheduleHTML}
+
+      <!-- Interest Terms -->
+      <div style="background:#FEF5E2;border:1px solid #E0C060;border-radius:8px;padding:14px 18px;margin-bottom:24px">
+        <div style="font-size:12px;font-weight:700;color:#7A4800;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">Payment Terms</div>
+        <p style="font-size:13px;color:#7A4800">Interest-free if paid in full within <strong>${deadline} days</strong> of signing${hasFelony?' (felony case)':' (misdemeanor case)'}. After the interest-free period, <strong>$250 per month</strong> will be added for each additional month outstanding.</p>
+      </div>
+
+      <!-- Footer note -->
+      <div style="border-top:1px solid #DDD;padding-top:16px;text-align:center">
+        <p style="font-size:11px;color:#999">This quote is prepared for internal use and client file documentation only. All fees are subject to a signed retainer agreement.</p>
+        <p style="font-size:11px;color:#999;margin-top:4px">Rohan Law PC · rohanlawpc.com</p>
+      </div>
+
+    </div>
+
+    <!-- Print button -->
+    <div class="no-print" style="text-align:center;margin-top:20px">
+      <button onclick="window.print()" style="background:#8B1A1A;color:#FFF;border:none;padding:12px 32px;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer">🖨 Print / Save as PDF</button>
+      <p style="margin-top:10px;font-size:12px;color:#888">Use your browser's "Save as PDF" option when printing.</p>
+    </div>
+
+  </div>
+  </body></html>`);
+  win.document.close();
+}
+
+function resetForm(){
+  document.getElementById('caseType').value='';
+  document.getElementById('locationInput').value='';
+  document.getElementById('locationInput').classList.remove('matched','nomatch');
+  document.getElementById('locationBadge').innerHTML='';
+  document.getElementById('locationAlerts').innerHTML='';
+  document.getElementById('pricePreview').classList.add('hidden');
+  document.getElementById('atlModal').classList.add('hidden');
+  document.getElementById('mhSection').classList.add('hidden');
+  document.getElementById('alsCI').classList.add('hidden');
+  document.getElementById('invCI').classList.add('hidden');
+  document.getElementById('discountCheck').checked=false;
+  document.getElementById('discountCI').classList.remove('checked');
+  document.getElementById('discountBox').classList.add('hidden');
+  document.getElementById('discountAmount').value='';
+  document.getElementById('discountAuth').value='';
+  document.getElementById('discountAuth').classList.remove('input-error');
+  document.getElementById('discountAuthError').classList.remove('show');
+  document.getElementById('customPrice').value='';
+  document.getElementById('customPrice').classList.remove('price-error');
+  document.getElementById('minPriceNote').textContent='Leave blank to use the minimum price. Must not be lower than the minimum.';
+  document.getElementById('minPriceNote').classList.remove('error');
+  ['ftaCheck','shortNoticeCheck','piaCheck','alsCheck','invCheck','mhReferral','atlGab','atlDav','atlTen'].forEach(id=>document.getElementById(id).checked=false);
+  document.querySelectorAll('.check-item.checked').forEach(el=>el.classList.remove('checked'));
+  selectedLocation=null;window._currentCalc=null;
+}
+function scrollToCart(){document.getElementById('cartPanel').scrollIntoView({behavior:'smooth',block:'start'});}
+function toggleCheck(id,item){const cb=document.getElementById(id);cb.checked=!cb.checked;item.classList.toggle('checked',cb.checked);calculate();}
+function toggleRef(){const c=document.getElementById('refContent'),i=document.getElementById('refIcon'),open=c.classList.toggle('open');i.style.transform=open?'rotate(180deg)':'';}
+function toggleAdmin(){const p=document.getElementById('adminPanel'),b=document.getElementById('adminToggle'),show=p.classList.contains('hidden');p.classList.toggle('hidden',!show);b.classList.toggle('active',show);if(show)buildAdminTable();}
+function buildAdminTable(){
+  const types=[{key:'probation',label:'Probation'},{key:'traffic',label:'Traffic (Non DUI)'},{key:'simple_misd',label:'Simple Misd/Traffic CDL'},{key:'complex_misd',label:'Complex Misd/DUI'},{key:'simple_felony',label:'Simple Felony'},{key:'complex_felony',label:'Complex Felony'},{key:'federal',label:'Federal'},{key:'murder',label:'Murder'}];
+  let h='';types.forEach(t=>{h+=`<tr><td><strong>${t.label}</strong></td>`;['g1','g2','g3','g4','g5'].forEach(g=>{const v=pricing[t.key][g];h+=`<td><input class="price-input" data-key="${t.key}" data-group="${g}" value="${v===null?'DNH':v}" onchange="updatePrice(this)"></td>`;});h+='</tr>';});
+  document.getElementById('priceTableBody').innerHTML=h;
+  const si=[{key:'fta',label:'FTA'},{key:'shortNotice',label:'Short Notice'},{key:'pia',label:'PIA'},{key:'als_cobb_group',label:'ALS (Cobb group)'},{key:'als_other',label:'ALS (other)'},{key:'investigative',label:'Investigative'}];
+  document.getElementById('surchargeBody').innerHTML=si.map(s=>`<tr><td>${s.label}</td><td><input class="price-input" data-surcharge="${s.key}" value="${surcharges[s.key]}" onchange="updateSurcharge(this)"></td></tr>`).join('');
+}
+function updatePrice(el){const v=el.value.trim();pricing[el.dataset.key][el.dataset.group]=(v==='DNH'||v===''||isNaN(v))?null:parseFloat(v);}
+function updateSurcharge(el){surcharges[el.dataset.surcharge]=parseFloat(el.value)||0;}
+function saveAdminChanges(){const m=document.getElementById('adminSaveMsg');m.style.display='block';setTimeout(()=>m.style.display='none',3000);}
+document.addEventListener('click',e=>{if(!e.target.closest('.autocomplete-wrap'))document.getElementById('acDropdown').classList.remove('open');});
+</script>
+</body>
+</html>
