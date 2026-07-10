@@ -726,7 +726,7 @@ function renderSchedule(grandTotal,dp,ni){
   const wrap=document.getElementById('scheduleTableWrap');
   if(!ni||ni<1||!grandTotal){wrap.innerHTML='<p style="font-size:12px;color:var(--text3);font-style:italic">Enter installments and a start date to generate a schedule.</p>';return;}
   const startVal=document.getElementById('scheduleStart').value;
-  if(!startVal){wrap.innerHTML='<p style="font-size:12px;color:var(--text3);font-style:italic">Select the down payment date (first Friday) to generate the schedule.</p>';return;}
+  if(!startVal){wrap.innerHTML='<p style="font-size:12px;color:var(--text3);font-style:italic">Select the down payment date to generate the schedule.</p>';return;}
   const firstDate=new Date(startVal+'T12:00:00');
   // Each installment falls on the first Friday on or after the 1st of each subsequent month
   // e.g. down payment July 1 -> inst 1 = first Friday on/after Aug 1, inst 2 = first Friday on/after Sep 1, etc.
@@ -751,7 +751,7 @@ function renderSchedule(grandTotal,dp,ni){
   }
   const firstFriday=dates[0];
   const lastDate=dates[dates.length-1];
-  let html=warnHtml+`<table class="schedule-table"><thead><tr><th>#</th><th>Due Date (Friday)</th><th>Amount</th><th>Running Balance</th></tr></thead><tbody>`;
+  let html=`<table class="schedule-table"><thead><tr><th>#</th><th>Due Date (Friday)</th><th>Amount</th><th>Running Balance</th></tr></thead><tbody>`;
   const firstFridayLabel=firstFriday.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
   const sameDay=false; // down payment always precedes first Friday installment
   if(dp>0)html+=`<tr><td style="color:var(--gold-dark);font-weight:600">↓</td><td style="color:var(--gold-dark);font-weight:600">Down Payment — ${firstDate.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'})}</td><td style="color:var(--gold-dark);font-weight:600">${fmt(dp)}</td><td>${fmt(remaining)}</td></tr>`;
